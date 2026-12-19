@@ -40,4 +40,16 @@ public class ActividadService {
         buscar(id);
         repository.deleteById(id);
     }
+    public Estadisticas calcularEstadisticas(){
+        List<Actividad> todas = repository.findAll();
+        double totalKm = 0;
+        double masLarga = 0;
+        for(Actividad  a : todas){
+            totalKm+= a.getDistanciaKm();
+            if(a.getDistanciaKm()> masLarga){
+                masLarga = a.getDistanciaKm();
+            }
+        }
+        return  new Estadisticas(todas.size(), totalKm , masLarga);
+    }
 }

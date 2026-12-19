@@ -83,4 +83,11 @@ public class ActividadController {
         service.borrar(id);
     }
 
+    /**
+     * Devuelve las estadísticas llamnando a Estadisticas
+     */
+    @GetMapping("/estadisticas")
+    public Estadisticas obtenerEstadisticas(){
+        return service.calcularEstadisticas();
+    }
 }
