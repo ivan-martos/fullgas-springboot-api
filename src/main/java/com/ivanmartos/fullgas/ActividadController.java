@@ -29,8 +29,11 @@ public class ActividadController {
      * @return Lista de todas las actividades en base de datos.
      */
     @GetMapping
-    public List<Actividad> listar() {
-        return service.listar();
+    public List<Actividad> listar(@RequestParam(required = false) TipoActividad tipo) {
+        if (tipo == null) {
+            return service.listar();
+        }
+        return service.listarPorTipo(tipo);
     }
 
     /**
@@ -90,4 +93,6 @@ public class ActividadController {
     public Estadisticas obtenerEstadisticas(){
         return service.calcularEstadisticas();
     }
+
+
 }
