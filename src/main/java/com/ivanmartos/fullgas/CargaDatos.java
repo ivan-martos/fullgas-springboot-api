@@ -12,7 +12,7 @@ import java.time.LocalDate;
  * si ya hay datos creados no hace nada,
  * guarda cada actividad con  crear
  */
-@Component
+//@Component
 public class CargaDatos implements CommandLineRunner {
 
     private final ActividadRepository repository;
