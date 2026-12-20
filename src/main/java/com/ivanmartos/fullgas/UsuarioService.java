@@ -1,0 +1,33 @@
+package com.ivanmartos.fullgas;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class UsuarioService {
+
+    private final UsuarioRepository repository;
+    private final PasswordEncoder passwordEncoder;
+
+    public UsuarioService(UsuarioRepository repository, PasswordEncoder passwordEncoder) {
+        this.repository = repository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    public UsuarioRespuesta registrar(RegistroRequest datos) {
+        if (repository.existsByEmail(datos.email())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un usuario con ese email");
+        }
+
+        Usuario usuario = new Usuario();
+        usuario.setNombre(datos.nombre());
+        usuario.setEmail(datos.email());
+        usuario.setPassword(passwordEncoder.encode(datos.password()));
+        usuario.setRol(Rol.USUARIO);
+
+        Usuario guardado = repository.save(usuario);
+        return new UsuarioRespuesta(guardado.getId(), guardado.getNombre(), guardado.getEmail(), guardado.getRol());
+    }
+}
