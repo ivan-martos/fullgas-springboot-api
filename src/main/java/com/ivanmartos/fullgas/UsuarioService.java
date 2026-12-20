@@ -10,10 +10,12 @@ public class UsuarioService {
 
     private final UsuarioRepository repository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public UsuarioService(UsuarioRepository repository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository repository, PasswordEncoder passwordEncoder,JwtService jwtService) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
     public UsuarioRespuesta registrar(RegistroRequest datos) {
@@ -31,7 +33,7 @@ public class UsuarioService {
         return new UsuarioRespuesta(guardado.getId(), guardado.getNombre(), guardado.getEmail(), guardado.getRol());
     }
 
-    public UsuarioRespuesta login(LoginRequest datos) {
+    public LoginResponse login(LoginRequest datos) {
         Usuario usuario = repository.findByEmail(datos.email())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email o contraseña incorrectos"));
 
@@ -39,6 +41,9 @@ public class UsuarioService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email o contraseña incorrectos");
         }
 
-        return new UsuarioRespuesta(usuario.getId(), usuario.getNombre(), usuario.getEmail(), usuario.getRol());
+        return new LoginResponse(jwtService.generarToken(usuario),
+                new UsuarioRespuesta(usuario.getId(), usuario.getNombre(), usuario.getEmail(), usuario.getRol()));
     }
+
+
 }

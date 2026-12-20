@@ -21,7 +21,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public UsuarioRespuesta login(@Valid @RequestBody LoginRequest datos) {
-        return  service.login(datos);
+    public LoginResponse login(@Valid @RequestBody LoginRequest datos) {
+        return service.login(datos);
     }
+
 }
