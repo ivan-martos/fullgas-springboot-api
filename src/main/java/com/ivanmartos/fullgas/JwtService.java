@@ -1,5 +1,7 @@
 package com.ivanmartos.fullgas;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,5 +33,21 @@ public class JwtService {
                 .expiration(new Date(ahora.getTime() + expiracionMs))
                 .signWith(clave)
                 .compact();
+    }
+    public boolean esValido(String token) {
+        try {
+            leerClaims(token);
+            return true;
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    public String extraerEmail(String token) {
+        return leerClaims(token).getSubject();
+    }
+
+    private Claims leerClaims(String token) {
+        return Jwts.parser().verifyWith(clave).build().parseSignedClaims(token).getPayload();
     }
 }
