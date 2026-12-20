@@ -30,4 +30,15 @@ public class UsuarioService {
         Usuario guardado = repository.save(usuario);
         return new UsuarioRespuesta(guardado.getId(), guardado.getNombre(), guardado.getEmail(), guardado.getRol());
     }
+
+    public UsuarioRespuesta login(LoginRequest datos) {
+        Usuario usuario = repository.findByEmail(datos.email())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email o contraseña incorrectos"));
+
+        if (!passwordEncoder.matches(datos.password(), usuario.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email o contraseña incorrectos");
+        }
+
+        return new UsuarioRespuesta(usuario.getId(), usuario.getNombre(), usuario.getEmail(), usuario.getRol());
+    }
 }
