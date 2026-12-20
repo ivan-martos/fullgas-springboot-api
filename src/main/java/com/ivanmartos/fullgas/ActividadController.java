@@ -94,5 +94,8 @@ public class ActividadController {
         return service.calcularEstadisticas();
     }
 
-
+    @GetMapping("/logros")
+    public  List<Logro> obtenerLogros(){
+        return service.calcularLogros();
+    }
 }
