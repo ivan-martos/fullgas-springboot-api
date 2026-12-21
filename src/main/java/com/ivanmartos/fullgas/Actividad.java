@@ -1,5 +1,6 @@
 package com.ivanmartos.fullgas;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
@@ -9,6 +10,8 @@ import java.time.LocalDate;
 
 @Entity
 public class Actividad {
+
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -29,8 +32,20 @@ public class Actividad {
 
     private String notas;
 
+    @ManyToOne
+    @JsonIgnore
+    private Usuario usuario;
+
     public Long getId() {
         return id;
+    }
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
     }
 
     public double getDistanciaKm() {
