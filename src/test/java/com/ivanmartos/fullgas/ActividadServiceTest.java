@@ -6,12 +6,15 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+
 import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
 class ActividadServiceTest {
@@ -46,5 +49,39 @@ class ActividadServiceTest {
         a.setDuracionMinutos(minutos);
         a.setFecha(LocalDate.parse(fecha));
         return a;
+    }
+
+    @Test
+    void detectaRachaDeTresDias() {
+        Usuario usuario = new Usuario();
+        when(repository.findByUsuario(usuario)).thenReturn(List.of(
+                actividad(TipoActividad.BICI, 10, 30, "2026-12-17"),
+                actividad(TipoActividad.BICI, 10, 30, "2026-12-15"),
+                actividad(TipoActividad.CAMINATA, 5, 60, "2026-12-16")));
+
+        List<Logro> logros = service.calcularLogros(usuario);
+
+        Logro racha = logros.stream()
+                .filter(l -> l.nombre().equals("Racha de 3 días"))
+                .findFirst()
+                .get();
+        assertTrue(racha.desbloqueado());
+    }
+
+    @Test
+    void noDetectaRachaSiHayHuecos() {
+        Usuario usuario = new Usuario();
+        when(repository.findByUsuario(usuario)).thenReturn(List.of(
+                actividad(TipoActividad.BICI, 10, 30, "2026-12-12"),
+                actividad(TipoActividad.BICI, 10, 30, "2026-12-14"),
+                actividad(TipoActividad.CAMINATA, 5, 60, "2026-12-17")));
+
+        List<Logro> logros = service.calcularLogros(usuario);
+
+        Logro racha = logros.stream()
+                .filter(l -> l.nombre().equals("Racha de 3 días"))
+                .findFirst()
+                .get();
+        assertFalse(racha.desbloqueado());
     }
 }
