@@ -1,5 +1,6 @@
 package com.ivanmartos.fullgas;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -84,4 +85,30 @@ class ActividadServiceTest {
                 .get();
         assertFalse(racha.desbloqueado());
     }
+
+    @Test
+    @DisplayName("Estadísticas a cero si no hay actividades")
+    void estadisticasVacias(){
+        Usuario usuario = new Usuario();
+        when(repository.findByUsuario(usuario)).thenReturn(List.of());
+
+        Estadisticas e =  service.calcularEstadisticas(usuario);
+
+        assertEquals(0, e.totalActividades());
+        assertEquals(0.0, e.totalKm(), 0.01);
+        assertEquals(0.0, e.rutaMasLargaKm(),0.01);
+        assertEquals(0.0, e.velocidadMediaKmh(), 0.01);
+    }
+
+    @Test
+    @DisplayName("logros bloqueados si usuario no tiene actividades")
+    void logrosSinActividades(){
+        Usuario usuario = new Usuario();
+        when(repository.findByUsuario(usuario)).thenReturn(List.of());
+
+        List<Logro> logros = service.calcularLogros(usuario);
+        assertTrue(logros.stream().noneMatch(Logro::desbloqueado));
+    }
+
+
 }
